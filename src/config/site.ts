@@ -6,15 +6,15 @@
 export const siteConfig = {
   name: "NovaXBeauty",
   shortName: "GPS",
-  domain: "novaxbeauty.com",
-  url: "https://novaxbeauty.com",
+  domain: "novaxbeauty.store",
+  url: "https://novaxbeauty.store",
   tagline: "Skincare, without the noise.",
   supportingLine: "Thoughtful formulas. Better skin days.",
   description:
     "NovaXBeauty makes a small, considered range of everyday skincare. Clear formulas, honest ingredient lists and a routine you can actually keep.",
   locale: "en_US",
   currency: "USD",
-  supportEmail: "hello@novaxbeauty.com",
+  supportEmail: "hello@novaxbeauty.store",
 
   /** Shipping rules used by the cart. Illustrative until real rates are set. */
   shipping: {

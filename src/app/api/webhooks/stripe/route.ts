@@ -4,11 +4,11 @@ import { getStripe } from "@/lib/gateway/stripe";
 
 /**
  * Stripe's webhook. This is where this site learns that a payment settled even if the customer never comes
- * back to a page, and it is the one that tells the store (lib/gateway/confirm.ts): it reads the payment again
- * from Stripe (the webhook body is only a prompt) and sends the store a signed confirmation.
+ * back to a page, and it is the one that pings the shop (lib/gateway/confirm.ts): it reads the payment again
+ * from Stripe (the webhook body is only a prompt) and tells the shop which order to re-check.
  *
- * Events used: payment_intent.succeeded and charge.refunded. Others are acknowledged and ignored.
- * When the store cannot be reached this answers 503, so Stripe delivers the event again.
+ * Events used: payment_intent.succeeded, payment_intent.payment_failed and charge.refunded. Others are acknowledged and ignored.
+ * When the shop cannot be reached this answers 503, so Stripe delivers the event again.
  */
 export async function POST(req: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -36,6 +36,9 @@ export async function POST(req: Request) {
     if (event.type === "payment_intent.succeeded") {
       paymentIntentId = event.data.object.id;
       type = "succeeded";
+    } else if (event.type === "payment_intent.payment_failed") {
+      paymentIntentId = event.data.object.id;
+      type = "failed";
     } else if (event.type === "charge.refunded") {
       // A refund made in the Stripe Dashboard. The charge names its PaymentIntent.
       const charge = event.data.object;

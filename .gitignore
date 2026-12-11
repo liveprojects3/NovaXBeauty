@@ -42,3 +42,6 @@ next-env.d.ts
 
 # keep the documented template tracked
 !.env.example
+
+# built plugin zip
+/dist

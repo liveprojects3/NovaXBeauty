@@ -7,7 +7,7 @@ import { authenticateStore, isStorePayment } from "@/lib/gateway/store";
  * from Stripe, never from memory. Only payments opened for the store can be read.
  *
  * Body: { paymentIntentId }
- * Answer: { status, amount, currency, livemode, chargeId, paidAt, amountRefunded, metadata }
+ * Answer: { status, amount, currency, livemode, chargeId, paidAt, amountRefunded, metadata, lastPaymentError? }
  */
 export async function POST(req: Request) {
   const store = authenticateStore(req);

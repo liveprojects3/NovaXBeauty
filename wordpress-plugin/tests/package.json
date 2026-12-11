@@ -1,0 +1,17 @@
+{
+  "name": "hosted-card-payments-plugin-tests",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests for the WooCommerce plugin: real WordPress + WooCommerce (WordPress Playground), a fake gateway, and Affiliatly's own code.",
+  "scripts": {
+    "test": "node run-tests.mjs",
+    "rig": "node rig.mjs",
+    "test:rig": "node run-tests.mjs --rig",
+    "rig:prod": "node rig.mjs --prod"
+  },
+  "devDependencies": {
+    "@wp-playground/cli": "^3.1.0",
+    "adm-zip": "^0.6.1",
+    "playwright-core": "^1.64.0"
+  }
+}

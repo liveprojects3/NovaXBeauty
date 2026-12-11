@@ -28,9 +28,10 @@ export function startFakeStripe(port) {
         res.end(JSON.stringify(obj));
       };
       log.push(`${req.method} ${url.pathname}`);
-      const m = url.pathname.match(/^\/v1\/payment_intents(?:\/(pi_[A-Za-z0-9_]+))?$/);
+      const m = url.pathname.match(/^\/v1\/payment_intents(?:\/(pi_[A-Za-z0-9_]+)(\/cancel)?)?$/);
       if (!m) return send(404, { error: { type: "invalid_request_error", message: "unknown", code: "resource_missing" } });
       const id = m[1];
+      const isCancel = !!m[2];
 
       if (req.method === "POST" && !id) {
         const key = req.headers["idempotency-key"];
@@ -51,6 +52,13 @@ export function startFakeStripe(port) {
         };
         intents.set(pi, obj);
         if (key) idem.set(key, pi);
+        return send(200, obj);
+      }
+
+      if (req.method === "POST" && id && isCancel) {
+        const obj = intents.get(id);
+        if (!obj) return send(404, { error: { type: "invalid_request_error", message: "No such payment_intent", code: "resource_missing" } });
+        obj.status = "canceled";
         return send(200, obj);
       }
 

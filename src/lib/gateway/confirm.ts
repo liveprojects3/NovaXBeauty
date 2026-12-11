@@ -1,18 +1,18 @@
 import "server-only";
 import type Stripe from "stripe";
 import { getStripe } from "./stripe";
-import { getStore, isStorePayment, signPing, type Store } from "./store";
+import { getStore, isStorePayment, type Store } from "./store";
 
 /**
- * This site is the one that confirms a payment to the store. It reads the real state from Stripe and tells
- * the store, in a signed message, what happened: the store does not have to chase Stripe, a redirect or a
- * browser. The message is sent from two places, so the store hears about a payment whichever happens first:
+ * This site is the one that tells the shop a payment happened. It sends a small "check this order" ping to
+ * the shop's plugin, from two places, so the shop hears about a payment whichever happens first:
  *
  *   - Stripe's webhook (the customer may never come back to a page), and
  *   - this site's own return page (the customer is back, so do not wait for the webhook).
  *
- * Telling the store twice is fine: it records a payment once. If the store is down, the webhook path
- * answers Stripe with an error so Stripe delivers again.
+ * The ping only NAMES the order and the event. It is never the verdict: the shop asks /api/payments/status,
+ * which reads Stripe, before it marks anything paid. Telling the shop twice is fine, it records a payment
+ * once. If the shop is down, the webhook path answers Stripe with an error so Stripe delivers again.
  */
 export type ConfirmationType = "succeeded" | "failed" | "refunded";
 
@@ -26,11 +26,13 @@ export interface PaymentFacts {
   paidAt: string | null;
   amountRefunded: number;
   metadata: { orderId: string | null; orderNumber: string | null };
+  lastPaymentError?: { code: string | null; declineCode: string | null; message: string | null };
 }
 
 /** The intent must have been retrieved with `expand: ["latest_charge"]` for the charge fields to be filled. */
 export function paymentFacts(intent: Stripe.PaymentIntent): PaymentFacts {
   const charge = intent.latest_charge && typeof intent.latest_charge === "object" ? intent.latest_charge : null;
+  const lastError = intent.last_payment_error;
   return {
     status: intent.status,
     amount: intent.amount,
@@ -40,6 +42,9 @@ export function paymentFacts(intent: Stripe.PaymentIntent): PaymentFacts {
     paidAt: charge?.paid ? new Date(charge.created * 1000).toISOString() : null,
     amountRefunded: charge?.amount_refunded ?? 0,
     metadata: { orderId: intent.metadata?.orderId ?? null, orderNumber: intent.metadata?.orderNumber ?? null },
+    ...(lastError
+      ? { lastPaymentError: { code: lastError.code ?? null, declineCode: lastError.decline_code ?? null, message: lastError.message ?? null } }
+      : {}),
   };
 }
 
@@ -47,21 +52,33 @@ export const retrieveWithCharge = (paymentIntentId: string) =>
   getStripe().paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge"] });
 
 /**
- * Sends the signed confirmation. Resolves true when the store took it (or there is nothing to send), false
- * when it could not be delivered and should be tried again (network failure or a 5xx from the store).
+ * Statuses where the shop is worth trying again: it was unreachable, mid-deploy or briefly misconfigured.
+ * Anything else (a 2xx, or a 4xx that retrying cannot fix) is final.
+ */
+const RETRYABLE = new Set([401, 403, 404, 408, 425, 429]);
+
+/**
+ * Sends the ping. Resolves true when the shop took it (or there is nothing to send), false when it could not
+ * be delivered and should be tried again (network failure, a 5xx, or a status that usually means a hiccup).
  */
 export async function confirmToStore(store: Store, type: ConfirmationType, intent: Stripe.PaymentIntent): Promise<boolean> {
   const orderId = intent.metadata?.orderId;
   if (!orderId) return true;
   try {
-    const body = JSON.stringify({ orderId, paymentIntentId: intent.id, eventType: type, payment: paymentFacts(intent) });
     const res = await fetch(store.webhookUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Pure-Gateway-Signature": signPing(store.webhookSecret, body) },
-      body,
-      signal: AbortSignal.timeout(15_000),
+      headers: {
+        Authorization: `Bearer ${store.apiSecret}`,
+        // Some hosts strip the Authorization header before PHP sees it; this carries the same secret.
+        "X-Payment-Gateway-Secret": store.apiSecret,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ orderId, eventType: type }),
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
     });
-    if (res.status >= 500) {
+    if (res.status >= 500 || RETRYABLE.has(res.status)) {
       console.error(`${store.name} answered ${res.status} for ${orderId} (${type}); will be retried`);
       return false;
     }

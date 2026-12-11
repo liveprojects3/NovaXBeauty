@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:gateway": "node scripts/gateway-test/run.mjs"
+    "test:gateway": "node scripts/gateway-test/run.mjs",
+    "plugin:zip": "python scripts/build-plugin-zip.py"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^7.1.0",

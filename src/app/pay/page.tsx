@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { after } from "next/server";
+import { after, connection } from "next/server";
 import { OrderPanel } from "@/components/gateway/OrderPanel";
 import { PayForm } from "@/components/gateway/PayForm";
 import { StatusScreen } from "@/components/gateway/StatusScreen";
@@ -28,6 +28,8 @@ export default function PayPage({ searchParams }: PageProps<"/pay">) {
 
 async function PayContent({ searchParams }: Pick<PageProps<"/pay">, "searchParams">) {
   const params = await searchParams;
+  // Request time only: without this, a prerender pass also runs the code below, where Stripe and the shop ping fail.
+  await connection();
   const reference = typeof params.pi === "string" ? params.pi : undefined;
   const link = await loadPayLink(reference);
 
