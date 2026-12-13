@@ -11,56 +11,57 @@ export function OrderPanel({ order }: { order: PayOrder }) {
   return (
     <aside
       aria-labelledby="pay-heading"
-      className="on-dark rounded-panel bg-ink p-8 text-canvas sm:p-10 lg:sticky lg:top-[calc(var(--header-h)+0.5rem)] lg:col-span-5"
+      className="on-dark border border-[#1f2937] bg-[#111827] p-8 text-white sm:p-10 lg:sticky lg:top-8 lg:col-span-5"
     >
-      <p className="eyebrow flex items-center gap-2 text-teal">
+      <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.13em] text-[#10b981]">
         <Lock aria-hidden className="size-3.5" strokeWidth={2.25} />
         Secure payment
       </p>
-      <h1 id="pay-heading" className="display-md mt-6">
+      <h1 id="pay-heading" className="mt-5 text-3xl font-extrabold tracking-[-0.035em] text-white sm:text-4xl">
         Pay {store.name}
       </h1>
 
-      <p className="mt-10 text-sm font-bold uppercase tracking-[0.12em] text-canvas/60">Total due</p>
-      <p className="display-lg mt-2 tabular-nums">{formatCents(order.amount, order.currency)}</p>
+      <p className="mt-10 text-[11px] font-bold uppercase tracking-[0.13em] text-white/55">Total due</p>
+      <p className="mt-2 text-4xl font-extrabold tracking-[-0.03em] tabular-nums text-white sm:text-5xl">
+        {formatCents(order.amount, order.currency)}
+      </p>
 
-      <dl className="mt-10 divide-y divide-canvas/15 border-y border-canvas/15 text-base">
+      <dl className="mt-10 divide-y divide-white/15 border-y border-white/15 text-sm sm:text-base">
         {order.label && (
           <div className="flex items-baseline justify-between gap-6 py-4">
-            <dt className="text-canvas/65">Order</dt>
-            <dd className="text-right font-bold">{order.label}</dd>
+            <dt className="text-white/60">Order</dt>
+            <dd className="text-right font-bold text-white">{order.label}</dd>
           </div>
         )}
         <div className="flex items-baseline justify-between gap-6 py-4">
-          <dt className="text-canvas/65">Seller</dt>
-          <dd className="text-right font-bold">
-            <a href={store.url} className="underline decoration-teal decoration-2 underline-offset-4 hover:text-teal">
+          <dt className="text-white/60">Seller</dt>
+          <dd className="text-right font-bold text-white">
+            <a href={store.url} className="underline decoration-[#10b981] decoration-2 underline-offset-4 hover:text-[#6ee7b7]">
               {store.name}
             </a>
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-6 py-4">
-          <dt className="text-canvas/65">Card processing</dt>
-          <dd className="text-right font-bold">Stripe</dd>
+          <dt className="text-white/60">Card processing</dt>
+          <dd className="text-right font-bold text-white">Stripe</dd>
         </div>
         {store.statementDescriptor && (
           <div className="flex items-baseline justify-between gap-6 py-4">
-            <dt className="text-canvas/65">Appears on statement as</dt>
-            <dd className="text-right font-bold">{store.statementDescriptor}</dd>
+            <dt className="text-white/60">Appears on statement as</dt>
+            <dd className="text-right font-bold text-white">{store.statementDescriptor}</dd>
           </div>
         )}
       </dl>
 
-      <p className="mt-8 text-sm leading-relaxed text-canvas/70">
-        This secure payment page is operated by NovaXBeauty to collect payment for {store.name} orders. You are
-        paying for your {store.name} order, and {store.name}&rsquo;s terms, shipping and refund policies apply to it.
+      <p className="mt-8 text-sm leading-relaxed text-white/65">
+        You are paying for your {store.name} order, and {store.name}&rsquo;s terms, shipping and refund policies apply to it.
         {store.supportEmail && (
           <>
             {" "}
             Questions about this order:{" "}
             <a
               href={`mailto:${store.supportEmail}`}
-              className="font-bold text-canvas underline decoration-teal decoration-2 underline-offset-4"
+              className="font-bold text-white underline decoration-[#10b981] decoration-2 underline-offset-4 hover:text-[#6ee7b7]"
             >
               {store.supportEmail}
             </a>

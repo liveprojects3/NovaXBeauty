@@ -95,11 +95,16 @@ async function PayContent({ searchParams }: Pick<PageProps<"/pay">, "searchParam
       );
     case "ready":
       return (
-        <section className="px-[var(--gutter)] pb-3 pt-3">
-          <div className="grid gap-3 lg:grid-cols-12 lg:items-start">
+        <section className="min-h-svh bg-[#fafaf7] px-4 py-8 text-[#111827] sm:px-8 sm:py-12">
+          <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-12 lg:items-start">
             <OrderPanel order={link.order} />
-            <div className="rounded-panel bg-mint p-6 sm:p-10 lg:col-span-7 lg:p-14">
-              <h2 className="display-sm mb-8">Payment details</h2>
+            <div className="border border-[#e5e7eb] bg-white p-6 sm:p-10 lg:col-span-7 lg:p-12">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.13em] text-[#4b5563]">
+                Card &amp; wallet checkout
+              </p>
+              <h2 className="mb-8 text-2xl font-extrabold tracking-[-0.03em] text-[#111827] sm:text-3xl">
+                Payment details
+              </h2>
               <PayForm
                 amount={link.order.amount}
                 currency={link.order.currency}
